@@ -1,0 +1,6 @@
+./extracted_frames/*.png
+*.png
+/extracted_frames/
+./extracted_frames/
+./vscode/
+/vscode/
