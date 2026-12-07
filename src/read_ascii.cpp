@@ -31,6 +31,9 @@ int main() {
         cerr << "Failed to open " << filename << "\n";
         return 1;
     }
+    /*
+    git filter-branch --force --index-filter "git rm -rf --cached --ignore-unmatch lib/opencv/build/x64/vc16/bin/opencv_world4120d.pdb lib/opencv/build/x64/vc16/bin/opencv_world4120d.dll" --prune-empty --tag-name-filter cat -- --all
+    */
 
     // Read the first line as text
     string headerLine;

@@ -1,6 +1,10 @@
-/extracted_frames/
-/build/
-/vscode/
+extracted_frames/
+build/
+.vscode/
+lib/
 *.bin
 *.png
 *.exe
+*.mp4
+*.lib
+*.dll.a
