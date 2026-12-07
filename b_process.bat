@@ -14,6 +14,29 @@ if errorlevel 1 (
 )
 set "PATH=%CD%\lib\opencv\build\x64\vc16\bin;%PATH%"
 
+set "VIDEO_PATH=%~1"
+if not defined VIDEO_PATH set "VIDEO_PATH=src\assets\rickroll.mp4"
+if not exist "%VIDEO_PATH%" (
+    echo Video file not found: "%VIDEO_PATH%"
+    echo Usage: %~nx0 [video-path] [scaleX scaleY]
+    exit /b 1
+)
+if not "%~2"=="" if "%~3"=="" (
+    echo Provide both scaleX and scaleY, or neither.
+    echo Usage: %~nx0 [video-path] [scaleX scaleY]
+    exit /b 1
+)
+if "%~2"=="" if not "%~3"=="" (
+    echo Provide both scaleX and scaleY, or neither.
+    echo Usage: %~nx0 [video-path] [scaleX scaleY]
+    exit /b 1
+)
+if not "%~4"=="" (
+    echo Too many arguments.
+    echo Usage: %~nx0 [video-path] [scaleX scaleY]
+    exit /b 1
+)
+
 :: Clean extracted frames
 if exist extracted_frames (
     cd extracted_frames

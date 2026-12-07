@@ -135,17 +135,14 @@ int makeScaledImage(vector<RGB_Color> &colors, int width, int height, float scal
 
 // MARK: Main
 int main(int argc, char** argv) {
-    float scaleX;
-    float scaleY;
-    if (argc < 3) {
-        scaleX = 0.05f;
-        scaleY = 0.05f;
-        // cerr << "Not enough paramaters: " << argv[0] << " <scaleX> <scaleY>\n";
-    } else {
-        scaleX = stof(argv[1]);
-        scaleY = stof(argv[2]);
+    if (argc != 1 && argc != 2 && argc != 4) {
+        cerr << "Usage: " << argv[0] << " [video-path [scaleX scaleY]]\n";
+        return 1;
     }
 
+    const string path = argc >= 2 ? argv[1] : "src/assets/rickroll.mp4";
+    const float scaleX = argc == 4 ? stof(argv[2]) : 0.05f;
+    const float scaleY = argc == 4 ? stof(argv[3]) : 0.05f;
 
     cudaFree(0);
     ios::sync_with_stdio(false);
@@ -165,7 +162,6 @@ int main(int argc, char** argv) {
         return 1;
     }
 
-    const string path = "src/assets/rickroll.mp4";
     cv::VideoCapture cap(path);
     if (!cap.isOpened()) {
         cerr << "Cannot open video file: " << path << "\n";

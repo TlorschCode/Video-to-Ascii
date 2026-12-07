@@ -26,7 +26,14 @@ Run the batch files from the project directory, in this order:
    b_process.bat
    ```
 
-   This builds and runs `src\process_video.cu`. It uses `src\assets\rickroll.mp4` and defaults to 5% width and height scaling. Optional width and height scale factors can be passed as arguments, for example `b_process.bat 0.05 0.05`.
+   This builds and runs `src\process_video.cu`. With no arguments, it uses `src\assets\rickroll.mp4` and defaults to 5% width and height scaling. Pass a video path as the first argument; quote paths containing spaces. Optional width and height scale factors follow the path:
+
+   ```bat
+   b_process.bat "C:\Videos\my video.mp4"
+   b_process.bat "C:\Videos\my video.mp4" 0.05 0.05
+   ```
+
+   Relative video paths are resolved from the project directory. When specifying scale factors, provide both.
 
    **This step deletes the existing files in `extracted_frames\` before processing.** The generated PNGs are written there.
 
