@@ -162,33 +162,32 @@ __device__ __host__ constexpr inline char tileMiddleCharacter(
 
 //| MARK: KERNELS
 __global__ void GPU_processFrame(const RGB_Color* inputPixels, char* outputText, int imageWidth, int imageHeight) {
-    extern __shared__ unsigned char shared[];
-    unsigned char* active = shared;  // first portion
-    int* total = reinterpret_cast<int*>(shared + blockDim.x * blockDim.y);
+    extern __shared__ int totalBrightPixels[];
+    int* total = totalBrightPixels;
     const int x = blockIdx.x * blockDim.x + threadIdx.x;
     const int y = blockIdx.y * blockDim.y + threadIdx.y;
-    const int localIdx = threadIdx.y * blockDim.x + threadIdx.x;
-    if (x >= imageWidth || y >= imageHeight) return;
 
-    int idx = y * imageWidth + x;
-    RGB_Color pixel = inputPixels[idx];
-    if (pixel.r + pixel.g + pixel.b > 382) {
-        active[localIdx] = 1;
-    }
+    if (threadIdx.x == 0 && threadIdx.y == 0) *total = 0;
     __syncthreads();
-    if (threadIdx.x == 0 && threadIdx.y == 0) {
-        for (int x = 0; x < blockDim.x; x++) {
-            for (int y = 0; y < blockDim.y; y++) {
-                total += 1;
-            }
-        }
+
+    const bool inBounds = x < imageWidth && y < imageHeight;
+    bool isBright = false;
+    if (inBounds) {
+        const RGB_Color pixel = inputPixels[y * imageWidth + x];
+        isBright = pixel.r + pixel.g + pixel.b > 382;
+        if (isBright) atomicAdd(total, 1);
     }
+
     __syncthreads();
-    if (*total > (blockDim.x * blockDim.y) / 2) {
-        outputText[idx] = (pixel.r + pixel.g + pixel.b > 382) ? '1' : '0';
-    } else {
-        outputText[idx] = (pixel.r + pixel.g + pixel.b > 382) ? '0' : '1';
-    }    
+    if (!inBounds) return;
+
+    const int blockStartX = static_cast<int>(blockIdx.x * blockDim.x);
+    const int blockStartY = static_cast<int>(blockIdx.y * blockDim.y);
+    const int blockWidth = min(static_cast<int>(blockDim.x), imageWidth - blockStartX);
+    const int blockHeight = min(static_cast<int>(blockDim.y), imageHeight - blockStartY);
+    const int blockPixelCount = blockWidth * blockHeight;
+    const bool majorityBright = *total > blockPixelCount / 2;
+    outputText[y * imageWidth + x] = isBright == majorityBright ? '1' : '0';
 }
 
 __global__ void GPU_tileFrame(const char* inputPixels, char* outputText, int width, int height) {
@@ -331,7 +330,7 @@ int main() {
             continue;
         }
 
-        size_t sharedSize = (threadsPerBlock.x * threadsPerBlock.y * sizeof(unsigned char)) + sizeof(int);
+        size_t sharedSize = sizeof(int);
         cudaMemcpy(d_inputPixels, inputPixels, width * height * sizeof(RGB_Color), cudaMemcpyHostToDevice);
         GPU_processFrame<<<blocksPerGrid, threadsPerBlock, sharedSize>>>(d_inputPixels, d_asciiBuffer, width, height);
         cudaDeviceSynchronize();

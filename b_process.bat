@@ -1,4 +1,19 @@
 @echo off
+setlocal
+cd /d "%~dp0"
+
+set "VS_VCVARS=%ProgramFiles%\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat"
+if not exist "%VS_VCVARS%" (
+    echo Visual Studio 2022 C++ tools not found: "%VS_VCVARS%"
+    exit /b 1
+)
+call "%VS_VCVARS%" >nul
+if errorlevel 1 (
+    echo Failed to initialize the Visual Studio C++ environment.
+    exit /b 1
+)
+set "PATH=%CD%\lib\opencv\build\x64\vc16\bin;%PATH%"
+
 :: Clean extracted frames
 if exist extracted_frames (
     cd extracted_frames
